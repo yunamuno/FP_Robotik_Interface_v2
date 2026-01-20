@@ -1,0 +1,336 @@
+<!--
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                    INTERFAZ MULTI-ROBOT CON BLOCKLY                          ║
+║                     Editor Visual de Programación                            ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+ÍNDICE DE SECCIONES:
+  001 - Encabezado del documento y metadatos
+  002 - Carga de recursos (CSS y Blockly)
+  003 - Contenedor principal
+  004 - Panel de configuración (izquierda)
+  005 - Selección de robot
+  006 - Configuración de velocidad y modo
+  007 - Botones de acción
+  008 - Pie de panel
+  009 - Primer splitter
+  010 - Panel central (Editor de Bloques)
+  011 - Toolbox de Blockly
+  012 - Categoría Herramientas
+  013 - Categoría Poses/Puntos
+  014 - Categoría Movimiento
+  015 - Categoría Lógica
+  016 - Categoría Entradas/Salidas
+  017 - Categoría Variables
+  018 - Categoría Funciones
+  019 - Categoría Otros
+  020 - Segundo splitter
+  021 - Grupo de paneles de salida
+  022 - Panel de salida JSON
+  023 - Panel de código generado
+  024 - Elemento de notificaciones (toast)
+  025 - Carga del script principal
+-->
+
+<!--SECCION 001: Encabezado del documento y metadatos-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Interfaz Multi-Robot (con Simulador y Advertencias)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  
+  <!--SECCION 002: Carga de recursos (CSS y Blockly)-->
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/blockly/blockly.min.js"></script>
+</head>
+
+<body>
+  <!--SECCION 003: Contenedor principal de la interfaz-->
+  <div id="container">
+    
+    <!--SECCION 004: Panel de configuración (izquierda)-->
+    <aside class="panel" id="panel-1">
+      <h2>Configuración</h2>
+      
+      <!--SECCION 005: Selección de robot-->
+      <label for="robotSelect" class="small">Robot:</label>
+      <select id="robotSelect">
+        <option value="UR3e" selected>UR3e</option>
+        <option value="ABB IRC5">ABB IRC5</option>
+        <option value="Fanuc LR Mate">Fanuc LR Mate 200iD/4S</option>
+      </select>
+      
+      <!--SECCION 006: Configuración de velocidad y modo de generación-->
+      <label for="defaultSpeed" class="small-label">Velocidad global (si no se especifica):</label>
+      <input type="number" id="defaultSpeed" value="100">
+      
+      <!--SECCION 007: Botones de acción-->
+      <div class="button-group">
+        <button id="copyBtn" class="btn-secondary" title="Copiar código industrial al portapapeles">
+          <span class="btn-icon">📋</span>
+          Copiar Código Industrial
+        </button>
+        
+        <button id="downloadCodeBtn" class="btn-primary" title="Descargar código industrial como archivo">
+          <span class="btn-icon">💾</span>
+          Descargar Código Industrial
+        </button>
+        
+        <button id="saveBtn" class="btn-info" title="Guardar bloques como archivo XML">
+          <span class="btn-icon">💾</span>
+          Guardar Bloques
+        </button>
+        
+        <button id="loadBtn" class="btn-info" title="Cargar bloques desde archivo XML">
+          <span class="btn-icon">📂</span>
+          Cargar Bloques
+        </button>
+        
+        <button id="simulateBtn" class="btn-success" title="Simular la trayectoria del TCP en 3D">
+          <span class="btn-icon">🎮</span>
+          Simular TCP
+        </button>
+      </div>
+      
+      <input type="file" id="fileInput" accept=".xml" style="display: none;">
+      
+      <!--SECCION 008: Pie de panel con notas aclaratorias-->
+      <footer class="small">
+        <p>Los movimientos (X, Y, Z) son relativos a la <strong>base</strong> del robot.</p>
+        <p>La orientación del TCP se define con el bloque de <strong>herramienta</strong>.</p>
+      </footer>
+    </aside>
+
+    <!--SECCION 009: Primer divisor de paneles (splitter)-->
+    <div class="splitter"></div>
+
+    <!--SECCION 010: Panel central (Editor de Bloques de Blockly)-->
+    <main class="panel" id="panel-2">
+      <h2>Editor de Bloques</h2>
+      <div id="blocklyDiv"></div>
+
+      <!--SECCION 011: Definición de la caja de herramientas (Toolbox) de Blockly-->
+      <xml xmlns="https://developers.google.com/blockly/xml" id="toolbox" style="display: none">
+        
+        <!--SECCION 012: Categoría Herramientas-->
+        <category name="Herramientas" colour="260">
+          <block type="set_tool"></block>
+        </category>
+        
+        <!--SECCION 013: Categoría Poses/Puntos-->
+        <category name="Poses/Puntos" colour="120">
+          <block type="define_pose">
+            <field name="NAME">home</field>
+            <value name="X"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+            <value name="Y"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+            <value name="Z"><shadow type="math_number"><field name="NUM">150</field></shadow></value>
+            <value name="RX"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+            <value name="RY"><shadow type="math_number"><field name="NUM">180</field></shadow></value>
+            <value name="RZ"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+          </block>
+          <block type="define_point">
+            <field name="NAME">punto1</field>
+            <value name="X"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+            <value name="Y"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+            <value name="Z"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+          </block>
+          <label text="───── Frames (Sistemas de Coordenadas) ─────"></label>
+          <block type="define_frame">
+            <field name="NAME">pieza1</field>
+            <value name="X"><shadow type="math_number"><field name="NUM">200</field></shadow></value>
+            <value name="Y"><shadow type="math_number"><field name="NUM">300</field></shadow></value>
+            <value name="Z"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+            <value name="RX"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+            <value name="RY"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+            <value name="RZ"><shadow type="math_number"><field name="NUM">45</field></shadow></value>
+          </block>
+          <block type="use_frame"></block>
+          <label text="───── Usar Poses/Puntos ─────"></label>
+          <block type="use_pose"></block>
+          <block type="use_point"></block>
+        </category>
+        
+        <!--SECCION 014: Categoría Movimiento-->
+        <category name="Movimiento" colour="160">
+          <block type="move_block">
+            <field name="ZONE">z50</field>
+            <value name="SPEED"><shadow type="math_number"><field name="NUM">50</field></shadow></value>
+          </block>
+          <block type="move_linear_block">
+            <field name="ZONE">z50</field>
+            <value name="SPEED"><shadow type="math_number"><field name="NUM">100</field></shadow></value>
+          </block>
+          <block type="move_circular_block">
+            <field name="ZONE">z50</field>
+            <value name="SPEED"><shadow type="math_number"><field name="NUM">80</field></shadow></value>
+          </block>
+          <label text="Paletizado:" web-class="boldtext"></label>
+          <block type="palletize_block">
+            <value name="PICK_POS">
+              <shadow type="use_point"></shadow>
+            </value>
+            <value name="PICK_APPROACH_HEIGHT"><shadow type="math_number"><field name="NUM">50</field></shadow></value>
+            <value name="GRIPPER_PIN"><shadow type="math_number"><field name="NUM">1</field></shadow></value>
+            <value name="PICK_WAIT_TIME"><shadow type="math_number"><field name="NUM">0.5</field></shadow></value>
+            <value name="PALLET_ORIGIN">
+              <shadow type="use_point"></shadow>
+            </value>
+            <value name="ROWS"><shadow type="math_number"><field name="NUM">3</field></shadow></value>
+            <value name="COLS"><shadow type="math_number"><field name="NUM">4</field></shadow></value>
+            <value name="LAYERS"><shadow type="math_number"><field name="NUM">2</field></shadow></value>
+            <value name="BOX_X"><shadow type="math_number"><field name="NUM">100</field></shadow></value>
+            <value name="BOX_Y"><shadow type="math_number"><field name="NUM">100</field></shadow></value>
+            <value name="BOX_Z"><shadow type="math_number"><field name="NUM">50</field></shadow></value>
+            <value name="SPACING_X"><shadow type="math_number"><field name="NUM">10</field></shadow></value>
+            <value name="SPACING_Y"><shadow type="math_number"><field name="NUM">10</field></shadow></value>
+            <value name="LAYER_HEIGHT"><shadow type="math_number"><field name="NUM">60</field></shadow></value>
+            <value name="PLACE_APPROACH_HEIGHT"><shadow type="math_number"><field name="NUM">50</field></shadow></value>
+            <value name="SAFETY_MARGIN"><shadow type="math_number"><field name="NUM">100</field></shadow></value>
+            <value name="PLACE_WAIT_TIME"><shadow type="math_number"><field name="NUM">0.3</field></shadow></value>
+          </block>
+        </category>
+        
+        <!--SECCION 015: Categoría Lógica-->
+        <category name="Lógica" colour="230">
+          <block type="wait_block">
+            <value name="TIME"><shadow type="math_number"><field name="NUM">1</field></shadow></value>
+          </block>
+          <block type="if_block">
+            <value name="COND">
+              <block type="read_di_block"></block>
+            </value>
+          </block>
+          <block type="while_block">
+            <value name="COND">
+              <block type="read_di_block"></block>
+            </value>
+          </block>
+          <block type="for_block">
+            <value name="FROM"><shadow type="math_number"><field name="NUM">1</field></shadow></value>
+            <value name="TO"><shadow type="math_number"><field name="NUM">10</field></shadow></value>
+          </block>
+          <block type="loop_block">
+            <value name="COUNT"><shadow type="math_number"><field name="NUM">5</field></shadow></value>
+          </block>
+          <label text="Condiciones:" web-class="boldtext"></label>
+          <block type="read_di_block"></block>
+          <block type="logic_compare">
+            <value name="A"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+            <value name="B"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+          </block>
+          <block type="logic_boolean"></block>
+          <label text="Operadores Lógicos:" web-class="boldtext"></label>
+          <block type="logic_and"></block>
+          <block type="logic_or"></block>
+          <block type="logic_not"></block>
+        </category>
+        
+        <!--SECCION 016: Categoría Entradas/Salidas (IO)-->
+        <category name="Entradas/Salidas (IO)" colour="60">
+          <label text="Digitales:" web-class="boldtext"></label>
+          <block type="set_do_block"></block>
+          <block type="wait_di_block"></block>
+          <label text="Analógicas (0-10V):" web-class="boldtext"></label>
+          <block type="read_ai_block"></block>
+          <block type="write_ao_block">
+            <value name="VALUE"><shadow type="math_number"><field name="NUM">5.0</field></shadow></value>
+          </block>
+          <block type="wait_ai_block">
+            <value name="VALUE"><shadow type="math_number"><field name="NUM">5.0</field></shadow></value>
+          </block>
+        </category>
+        
+        <!--SECCION 017: Categoría Variables-->
+        <category name="Variables" colour="330">
+          <block type="variable_set"></block>
+          <block type="variable_get"></block>
+        </category>
+        
+        <!--SECCION 017b: Categoría Matemáticas-->
+        <category name="Matemáticas" colour="230">
+          <block type="math_number"></block>
+          <block type="math_arithmetic">
+            <value name="A"><shadow type="math_number"><field name="NUM">1</field></shadow></value>
+            <value name="B"><shadow type="math_number"><field name="NUM">1</field></shadow></value>
+          </block>
+          <block type="math_single">
+            <value name="NUM"><shadow type="math_number"><field name="NUM">9</field></shadow></value>
+          </block>
+          <block type="math_modulo">
+            <value name="DIVIDEND"><shadow type="math_number"><field name="NUM">10</field></shadow></value>
+            <value name="DIVISOR"><shadow type="math_number"><field name="NUM">3</field></shadow></value>
+          </block>
+        </category>
+        
+        <!--SECCION 018: Categoría Funciones-->
+        <category name="Funciones" colour="290">
+          <label text="Con parámetros:" web-class="boldtext"></label>
+          <block type="function_def_params"></block>
+          <block type="function_call_params">
+            <value name="ARGS"><shadow type="math_number"><field name="NUM">10</field></shadow></value>
+          </block>
+          <block type="function_return">
+            <value name="VALUE"><shadow type="math_number"><field name="NUM">0</field></shadow></value>
+          </block>
+          <block type="argument_list">
+            <value name="ARG1"><shadow type="math_number"><field name="NUM">1</field></shadow></value>
+            <value name="ARG2"><shadow type="math_number"><field name="NUM">2</field></shadow></value>
+          </block>
+          <label text="Simples:" web-class="boldtext"></label>
+          <block type="function_def"></block>
+          <block type="function_call"></block>
+        </category>
+        
+        <!--SECCION 019: Categoría Otros-->
+        <category name="Otros" colour="300">
+          <block type="comment_block"></block>
+          <block type="text"></block>
+        </category>
+      </xml>
+    </main>
+
+    <!--SECCION 020: Segundo divisor de paneles (splitter)-->
+    <div class="splitter"></div>
+
+    <!--SECCION 021: Grupo de paneles de salida de código (derecha)-->
+    <div id="right-panel-group">
+      
+      <!--SECCION 022: Panel de salida JSON (representación neutral del programa)-->
+      <section class="panel" id="panel-3">
+        <h2>Programa (JSON neutral)</h2>
+        <pre id="jsonOutput">Esperando bloques...</pre>
+      </section>
+      
+      <div class="splitter"></div>
+      
+      <!--SECCION 023: Panel de código generado (educativo e industrial)-->
+      <section class="panel" id="panel-4">
+        <h2>Código generado</h2>
+        <div id="robotHeader" class="small">Robot: UR3e</div>
+        <div class="two-cols">
+          <div class="code-output-panel">
+            <div class="codeTitle">Modo educativo</div>
+            <pre id="codeEducativo">Esperando bloques...</pre>
+          </div>
+          <div class="vertical-splitter"></div>
+          <div class="code-output-panel">
+            <div class="codeTitle">Modo industrial</div>
+            <pre id="codeIndustrial">Esperando bloques...</pre>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!--SECCION 024: Elemento para notificaciones flotantes (toast)-->
+  <div id="toast"></div>
+
+  <!--SECCION 025: Carga de scripts modulares de la aplicación-->
+  <script src="js/config.js"></script>
+  <script src="js/blocks.js"></script>
+  <script src="js/generators.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

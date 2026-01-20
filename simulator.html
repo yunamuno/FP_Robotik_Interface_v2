@@ -1,0 +1,217 @@
+<!--SECCIÓN 400: Encabezado del Documento y Metadatos del Simulador-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Simulador de Trayectoria TCP</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!--SECCIÓN 401: Carga de la Hoja de Estilo del Simulador-->
+    <link rel="stylesheet" href="simulator.style.css">
+</head>
+<!--SECCIÓN 402: Cuerpo del Documento del Simulador-->
+<body>
+    
+    <!--SECCIÓN 403: Panel Flotante de Información y Controles de la Simulación-->
+    <div id="info-panel">
+        <h1>Simulador de Trayectoria TCP</h1>
+        
+        <!--SECCIÓN 404: Botones de Control de la Simulación (Simular, Limpiar)-->
+        <div id="controls">
+            <button id="runSimulationBtn">1. Simular Programa</button>
+            <button id="pauseSimulationBtn" disabled>2. Pausar</button>
+            <button id="clearTrajectoryBtn">3. Limpiar Trayectoria</button>
+        </div>
+        
+        <!--SECCIÓN 405: Indicadores de Estado y Bloque Actual-->
+        <div id="status">
+            <strong>Historial de ejecución:</strong>
+            <div id="status-text"></div>
+        </div>
+        <div id="current-block-display">
+            <strong>Bloque Actual:</strong> <span id="current-block-text">-</span>
+        </div>
+        
+        <!--SECCIÓN 406: Leyenda de Colores para los Tipos de Movimiento-->
+        <div id="legend">
+            <strong>Leyenda:</strong>
+            <div class="legend-item">
+                <span class="legend-color" style="background-color: #00ff00;"></span>
+                <span>MoveL (Lineal)</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-color" style="background-color: #0000ff;"></span>
+                <span>MoveJ (Articular)</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-color" style="background-color: #ff00ff;"></span>
+                <span>MoveC (Circular)</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-color" style="background-color: #000000;"></span>
+                <span>Punto de Parada</span>
+            </div>
+        </div>
+    </div>
+    <!--SECCIÓN 407: Panel de Entradas/Salidas Digitales y Analógicas-->
+    <div id="io-panel">
+        <h2>🔌 Panel I/O</h2>
+        
+        <!-- Entradas Digitales -->
+        <div class="io-section">
+            <h3>📥 Entradas Digitales (DI)</h3>
+            <div class="io-grid">
+                <div class="io-item" data-type="DI" data-pin="1">
+                    <label>DI[1]</label>
+                    <input type="checkbox" class="io-switch" id="di1">
+                </div>
+                <div class="io-item" data-type="DI" data-pin="2">
+                    <label>DI[2]</label>
+                    <input type="checkbox" class="io-switch" id="di2">
+                </div>
+                <div class="io-item" data-type="DI" data-pin="3">
+                    <label>DI[3]</label>
+                    <input type="checkbox" class="io-switch" id="di3">
+                </div>
+                <div class="io-item" data-type="DI" data-pin="4">
+                    <label>DI[4]</label>
+                    <input type="checkbox" class="io-switch" id="di4">
+                </div>
+                <div class="io-item" data-type="DI" data-pin="5">
+                    <label>DI[5]</label>
+                    <input type="checkbox" class="io-switch" id="di5">
+                </div>
+                <div class="io-item" data-type="DI" data-pin="6">
+                    <label>DI[6]</label>
+                    <input type="checkbox" class="io-switch" id="di6">
+                </div>
+                <div class="io-item" data-type="DI" data-pin="7">
+                    <label>DI[7]</label>
+                    <input type="checkbox" class="io-switch" id="di7">
+                </div>
+                <div class="io-item" data-type="DI" data-pin="8">
+                    <label>DI[8]</label>
+                    <input type="checkbox" class="io-switch" id="di8">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Salidas Digitales -->
+        <div class="io-section">
+            <h3>📤 Salidas Digitales (DO)</h3>
+            <div class="io-grid">
+                <div class="io-item" data-type="DO" data-pin="1">
+                    <label>DO[1]</label>
+                    <div class="io-led" id="do1"></div>
+                </div>
+                <div class="io-item" data-type="DO" data-pin="2">
+                    <label>DO[2]</label>
+                    <div class="io-led" id="do2"></div>
+                </div>
+                <div class="io-item" data-type="DO" data-pin="3">
+                    <label>DO[3]</label>
+                    <div class="io-led" id="do3"></div>
+                </div>
+                <div class="io-item" data-type="DO" data-pin="4">
+                    <label>DO[4]</label>
+                    <div class="io-led" id="do4"></div>
+                </div>
+                <div class="io-item" data-type="DO" data-pin="5">
+                    <label>DO[5]</label>
+                    <div class="io-led" id="do5"></div>
+                </div>
+                <div class="io-item" data-type="DO" data-pin="6">
+                    <label>DO[6]</label>
+                    <div class="io-led" id="do6"></div>
+                </div>
+                <div class="io-item" data-type="DO" data-pin="7">
+                    <label>DO[7]</label>
+                    <div class="io-led" id="do7"></div>
+                </div>
+                <div class="io-item" data-type="DO" data-pin="8">
+                    <label>DO[8]</label>
+                    <div class="io-led" id="do8"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Entradas Analógicas -->
+        <div class="io-section">
+            <h3>📊 Entradas Analógicas (AI)</h3>
+            <div class="io-analog">
+                <div class="io-analog-item">
+                    <label>AI[1]</label>
+                    <input type="range" class="io-slider" id="ai1" min="0" max="10" step="0.1" value="0">
+                    <span class="io-value" id="ai1-value">0.0V</span>
+                </div>
+                <div class="io-analog-item">
+                    <label>AI[2]</label>
+                    <input type="range" class="io-slider" id="ai2" min="0" max="10" step="0.1" value="0">
+                    <span class="io-value" id="ai2-value">0.0V</span>
+                </div>
+                <div class="io-analog-item">
+                    <label>AI[3]</label>
+                    <input type="range" class="io-slider" id="ai3" min="0" max="10" step="0.1" value="0">
+                    <span class="io-value" id="ai3-value">0.0V</span>
+                </div>
+                <div class="io-analog-item">
+                    <label>AI[4]</label>
+                    <input type="range" class="io-slider" id="ai4" min="0" max="10" step="0.1" value="0">
+                    <span class="io-value" id="ai4-value">0.0V</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Salidas Analógicas -->
+        <div class="io-section">
+            <h3>📈 Salidas Analógicas (AO)</h3>
+            <div class="io-analog">
+                <div class="io-analog-item">
+                    <label>AO[1]</label>
+                    <div class="io-analog-bar">
+                        <div class="io-analog-fill" id="ao1-fill"></div>
+                    </div>
+                    <span class="io-value" id="ao1-value">0.0V</span>
+                </div>
+                <div class="io-analog-item">
+                    <label>AO[2]</label>
+                    <div class="io-analog-bar">
+                        <div class="io-analog-fill" id="ao2-fill"></div>
+                    </div>
+                    <span class="io-value" id="ao2-value">0.0V</span>
+                </div>
+                <div class="io-analog-item">
+                    <label>AO[3]</label>
+                    <div class="io-analog-bar">
+                        <div class="io-analog-fill" id="ao3-fill"></div>
+                    </div>
+                    <span class="io-value" id="ao3-value">0.0V</span>
+                </div>
+                <div class="io-analog-item">
+                    <label>AO[4]</label>
+                    <div class="io-analog-bar">
+                        <div class="io-analog-fill" id="ao4-fill"></div>
+                    </div>
+                    <span class="io-value" id="ao4-value">0.0V</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!--SECCIÓN 408: Contenedor para la Escena 3D (WebGL)-->
+    <div id="webgl-container"></div>
+
+    <!--SECCIÓN 409: Mapeo de Importaciones (Import Map) para Cargar Módulos de Three.js-->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.157.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.157.0/examples/jsm/"
+            }
+        }
+    </script>
+    
+    <!--SECCIÓN 410: Carga del Script Principal del Simulador (como módulo)-->
+    <script type="module" src="simulator.js"></script>
+
+</body>
+</html>
